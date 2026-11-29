@@ -50,7 +50,7 @@ Currently under development.
 - [x] Repository initialization
 - [x] Development environment setup
 - [x] Project directory structure
-- [ ] UDP communication
+- [x] UDP communication
 - [ ] Custom probe protocol
 - [ ] Virtual clock simulation
 - [ ] Measurement collection
@@ -63,3 +63,57 @@ Currently under development.
 
 Kohno, T., Broido, A., and Claffy, K. C. (2005). Remote physical device fingerprinting. IEEE Transactions on Dependable and Secure Computing, 2(2), 93–108.# udp-clock-skew-simulation
 A C++ simulation study of clock-skew estimation and virtual device identification over UDP using POSIX sockets and OLS regression.
+## Build and Run
+
+### Requirements
+
+- Linux or WSL2 (Ubuntu 22.04)
+- GCC/G++ with C++17 support
+
+### Compilation
+
+Create the build directory:
+
+```bash
+mkdir -p build
+```
+
+Compile the receiver:
+
+```bash
+g++ -std=c++17 -Wall -Wextra src/udp_receiver.cpp -o build/udp_receiver
+```
+
+Compile the sender:
+
+```bash
+g++ -std=c++17 -Wall -Wextra src/udp_sender.cpp -o build/udp_sender
+```
+
+### Execution
+
+Open two terminals in the project directory.
+
+Terminal 1 - Start the receiver:
+
+```bash
+./build/udp_receiver
+```
+
+Terminal 2 - Start the sender:
+
+```bash
+./build/udp_sender
+```
+
+### Initial Communication Test
+
+- Protocol: UDP
+- IP address: 127.0.0.1
+- Destination port: 9000
+- Message: Hello from UDP Sender!
+- Sent payload: 22 bytes
+- Received payload: 22 bytes
+- Result: Successful
+
+The current implementation supports single-datagram communication over the loopback interface. Clock-skew estimation and virtual clock simulation will be implemented in subsequent stages.
