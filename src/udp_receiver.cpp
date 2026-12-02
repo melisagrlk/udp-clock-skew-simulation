@@ -1,13 +1,15 @@
 #include <iostream>
-#include <cstring>
+#include <array>
+#include <algorithm>
 #include <sys/socket.h>
 #include <netinet/in.h>
-#include <arpa/inet.h>
 #include <unistd.h>
+
+#include "serialization.hpp"
 
 int main()
 {
-    // 1. Create a UDP socket
+    // Create UDP socket
     int sockfd = socket(AF_INET, SOCK_DGRAM, 0);
 
     if (sockfd < 0)
@@ -16,56 +18,88 @@ int main()
         return 1;
     }
 
-    // 2. Configure the receiver address
-    sockaddr_in receiverAddress{};
+    // Configure local address
+    sockaddr_in server_address{};
 
-    receiverAddress.sin_family = AF_INET;
-    receiverAddress.sin_port = htons(9000);
-    receiverAddress.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    server_address.sin_family = AF_INET;
+    server_address.sin_port = htons(9000);
+    server_address.sin_addr.s_addr =
+        htonl(INADDR_LOOPBACK);
 
-    // 3. Bind the socket
-    if (bind(sockfd,
-             reinterpret_cast<sockaddr*>(&receiverAddress),
-             sizeof(receiverAddress)) < 0)
+    // Bind socket
+    if (bind(
+            sockfd,
+            reinterpret_cast<const sockaddr*>(
+                &server_address
+            ),
+            sizeof(server_address)) < 0)
     {
         std::cerr << "Bind failed.\n";
         close(sockfd);
         return 1;
     }
 
-    std::cout << "UDP Receiver started.\n";
+    std::cout << "Binary UDP Receiver started.\n";
     std::cout << "Listening on 127.0.0.1:9000\n";
 
-    // 4. Prepare the receive buffer
-    char buffer[1024]{};
+    // Receive buffer
+    std::array<std::uint8_t, 1024> receive_buffer{};
 
-    sockaddr_in senderAddress{};
-    socklen_t senderLength = sizeof(senderAddress);
+    sockaddr_in sender_address{};
+    socklen_t sender_length = sizeof(sender_address);
 
-    // 5. Receive a UDP datagram
-    ssize_t receivedBytes = recvfrom(
+    const ssize_t received_bytes = recvfrom(
         sockfd,
-        buffer,
-        sizeof(buffer) - 1,
+        receive_buffer.data(),
+        receive_buffer.size(),
         0,
-        reinterpret_cast<sockaddr*>(&senderAddress),
-        &senderLength
+        reinterpret_cast<sockaddr*>(&sender_address),
+        &sender_length
     );
 
-    if (receivedBytes < 0)
+    if (received_bytes < 0)
     {
-        std::cerr << "Receive failed.\n";
+        std::cerr << "Packet reception failed.\n";
         close(sockfd);
         return 1;
     }
 
-    buffer[receivedBytes] = '\0';
+    // Validate packet length
+    if (static_cast<std::size_t>(received_bytes) !=
+        clockskew::PROBE_PACKET_SIZE)
+    {
+        std::cerr << "Invalid packet size: "
+                  << received_bytes << " bytes\n";
 
-    // 6. Display the received message
-    std::cout << "Received message: " << buffer << '\n';
-    std::cout << "Received bytes: " << receivedBytes << '\n';
+        close(sockfd);
+        return 1;
+    }
 
-    // 7. Close the socket
+    // Copy validated payload
+    clockskew::ProbeBuffer buffer{};
+
+    std::copy_n(
+        receive_buffer.begin(),
+        clockskew::PROBE_PACKET_SIZE,
+        buffer.begin()
+    );
+
+    // Deserialize the received packet
+    const clockskew::ProbePacket packet =
+        clockskew::deserialize(buffer);
+
+    std::cout << "\nBinary UDP probe received.\n";
+    std::cout << "Received bytes: "
+              << received_bytes << '\n';
+    std::cout << "Device ID: "
+              << packet.device_id << '\n';
+    std::cout << "Sequence number: "
+              << packet.sequence_number << '\n';
+    std::cout << "Sender timestamp: "
+              << packet.sender_timestamp << '\n';
+    std::cout << "Reserved: "
+              << packet.reserved << '\n';
+
     close(sockfd);
 
     return 0;

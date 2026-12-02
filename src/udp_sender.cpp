@@ -1,13 +1,13 @@
 #include <iostream>
-#include <cstring>
 #include <sys/socket.h>
 #include <netinet/in.h>
-#include <arpa/inet.h>
 #include <unistd.h>
+
+#include "serialization.hpp"
 
 int main()
 {
-    // 1. Create a UDP socket
+    // Create UDP socket
     int sockfd = socket(AF_INET, SOCK_DGRAM, 0);
 
     if (sockfd < 0)
@@ -16,39 +16,58 @@ int main()
         return 1;
     }
 
-    // 2. Configure the destination address
-    sockaddr_in receiverAddress{};
+    // Configure receiver address
+    sockaddr_in server_address{};
 
-    receiverAddress.sin_family = AF_INET;
-    receiverAddress.sin_port = htons(9000);
-    receiverAddress.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    server_address.sin_family = AF_INET;
+    server_address.sin_port = htons(9000);
+    server_address.sin_addr.s_addr =
+        htonl(INADDR_LOOPBACK);
 
-    // 3. Prepare the message
-    const char* message = "Hello from UDP Sender!";
+    // Create a sample probe packet
+    clockskew::ProbePacket packet{};
 
-    // 4. Send the UDP datagram
-    ssize_t sentBytes = sendto(
+    packet.device_id = 1;
+    packet.sequence_number = 5;
+    packet.sender_timestamp = 1000000;
+    packet.reserved = 0;
+
+    // Serialize the packet
+    const clockskew::ProbeBuffer buffer =
+        clockskew::serialize(packet);
+
+    // Send binary UDP payload
+    const ssize_t sent_bytes = sendto(
         sockfd,
-        message,
-        std::strlen(message),
+        buffer.data(),
+        buffer.size(),
         0,
-        reinterpret_cast<sockaddr*>(&receiverAddress),
-        sizeof(receiverAddress)
+        reinterpret_cast<const sockaddr*>(
+            &server_address
+        ),
+        sizeof(server_address)
     );
 
-    if (sentBytes < 0)
+    if (sent_bytes < 0 ||
+        static_cast<std::size_t>(sent_bytes) != buffer.size())
     {
-        std::cerr << "Send failed.\n";
+        std::cerr << "Packet transmission failed.\n";
         close(sockfd);
         return 1;
     }
 
-    // 5. Display the result
-    std::cout << "UDP message sent.\n";
-    std::cout << "Message: " << message << '\n';
-    std::cout << "Sent bytes: " << sentBytes << '\n';
+    std::cout << "Binary UDP probe sent.\n";
+    std::cout << "Device ID: "
+              << packet.device_id << '\n';
+    std::cout << "Sequence number: "
+              << packet.sequence_number << '\n';
+    std::cout << "Sender timestamp: "
+              << packet.sender_timestamp << '\n';
+    std::cout << "Reserved: "
+              << packet.reserved << '\n';
+    std::cout << "Sent bytes: "
+              << sent_bytes << '\n';
 
-    // 6. Close the socket
     close(sockfd);
 
     return 0;
