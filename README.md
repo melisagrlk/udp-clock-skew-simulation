@@ -117,3 +117,45 @@ Terminal 2 - Start the sender:
 - Result: Successful
 
 The current implementation supports single-datagram communication over the loopback interface. Clock-skew estimation and virtual clock simulation will be implemented in subsequent stages.
+## Custom UDP Probe Protocol
+
+The custom application-layer probe has a
+fixed wire size of 20 bytes.
+
+| Field | Size |
+|---|---:|
+| Device ID | 4 bytes |
+| Sequence Number | 4 bytes |
+| Sender Timestamp | 8 bytes |
+| Reserved | 4 bytes |
+| Total | 20 bytes |
+
+The measured C++ structure size is 24 bytes
+due to memory alignment and padding.
+
+Explicit serialization will be used to
+produce the required 20-byte wire format.
+
+Detailed documentation:
+[Probe Protocol Specification](docs/probe-protocol.md)
+
+### Packet Structure Test
+
+Compile:
+
+```bash
+g++ -std=c++17 -Wall -Wextra -Iinclude tests/test_probe_packet.cpp -o build/test_probe_packet
+```
+
+Run:
+
+```bash
+./build/test_probe_packet
+```
+
+Measured results:
+
+- Defined wire size: 20 bytes
+- Actual structure size: 24 bytes
+- Structure alignment: 8 bytes
+- Trailing padding: 4 bytes
