@@ -4,6 +4,7 @@
 #include <unistd.h>
 
 #include "serialization.hpp"
+#include "timestamp.hpp"
 
 int main()
 {
@@ -29,7 +30,7 @@ int main()
 
     packet.device_id = 1;
     packet.sequence_number = 5;
-    packet.sender_timestamp = 1000000;
+    packet.sender_timestamp = clockskew::get_timestamp_ns();
     packet.reserved = 0;
 
     // Serialize the packet

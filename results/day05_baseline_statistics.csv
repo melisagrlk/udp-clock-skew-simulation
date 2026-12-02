@@ -1,0 +1,9 @@
+metric,value,unit
+measurement_count,10,count
+minimum,146824,ns
+maximum,288511,ns
+mean,218923.7,ns
+median,213879.5,ns
+range,141687,ns
+sample_standard_deviation,39503.002221,ns
+coefficient_of_variation,18.044187,percent
