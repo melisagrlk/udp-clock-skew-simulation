@@ -1,0 +1,29 @@
+UDP Sender Configuration
+========================
+Device ID: 3
+Clock skew: 50 ppm
+Clock offset: 0 ns
+Clock rate: 1.000050000
+Packet count: 10
+Transmission interval: 100 ms
+Destination: 127.0.0.1:9000
+
+Starting transmission...
+Device: 3 | Seq: 1 | Timestamp: 6596822300306 ns | Bytes: 20
+Device: 3 | Seq: 2 | Timestamp: 6596922535390 ns | Bytes: 20
+Device: 3 | Seq: 3 | Timestamp: 6597022567877 ns | Bytes: 20
+Device: 3 | Seq: 4 | Timestamp: 6597122543574 ns | Bytes: 20
+Device: 3 | Seq: 5 | Timestamp: 6597222458237 ns | Bytes: 20
+Device: 3 | Seq: 6 | Timestamp: 6597322397352 ns | Bytes: 20
+Device: 3 | Seq: 7 | Timestamp: 6597422387977 ns | Bytes: 20
+Device: 3 | Seq: 8 | Timestamp: 6597522420557 ns | Bytes: 20
+Device: 3 | Seq: 9 | Timestamp: 6597622451683 ns | Bytes: 20
+Device: 3 | Seq: 10 | Timestamp: 6597722453742 ns | Bytes: 20
+
+Transmission Summary
+====================
+Device ID: 3
+Attempted packets: 10
+Successful sends: 10
+Failed sends: 0
+Elapsed time: 0.900149 seconds

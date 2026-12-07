@@ -1,0 +1,6 @@
+test_id,test_name,valid_packets,unique_packets,highest_sequence,duplicate_packets,out_of_order_packets,gap_events,missing_sequences,result
+T1,Normal Sequence,5,5,5,0,0,0,0,PASS
+T2,Duplicate Sequence,8,5,5,3,0,0,0,PASS
+T3,Sequence Gap,4,4,6,0,0,1,2,PASS
+T4,Out-of-Order Sequence,5,5,5,0,1,1,0,PASS
+T5,Mixed Sequence,6,5,5,1,1,1,0,PASS

@@ -1,0 +1,102 @@
+Multi-Packet UDP Receiver
+=========================
+Listening on 127.0.0.1:9000
+Expected unique packets: 40
+Receive timeout: 60 seconds
+
+Packet: 1 | Device: 1 | Seq: 1 | Sender TS: 6596822055787 | Receiver TS: 6596822203120 | Difference: 147333 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 2 | Device: 2 | Seq: 1 | Sender TS: 6596822034734 | Receiver TS: 6596822228010 | Difference: 193276 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 3 | Device: 3 | Seq: 1 | Sender TS: 6596822300306 | Receiver TS: 6596822393800 | Difference: 93494 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 4 | Device: 4 | Seq: 1 | Sender TS: 6596822567163 | Receiver TS: 6596822642509 | Difference: 75346 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 5 | Device: 2 | Seq: 2 | Sender TS: 6596922319312 | Receiver TS: 6596922567365 | Difference: 248053 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 6 | Device: 1 | Seq: 2 | Sender TS: 6596922352788 | Receiver TS: 6596922599580 | Difference: 246792 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 7 | Device: 3 | Seq: 2 | Sender TS: 6596922535390 | Receiver TS: 6596922604119 | Difference: 68729 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 8 | Device: 4 | Seq: 2 | Sender TS: 6596922675232 | Receiver TS: 6596922759110 | Difference: 83878 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 9 | Device: 2 | Seq: 3 | Sender TS: 6597022216323 | Receiver TS: 6597022486137 | Difference: 269814 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 10 | Device: 1 | Seq: 3 | Sender TS: 6597022418953 | Receiver TS: 6597022516176 | Difference: 97223 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 11 | Device: 3 | Seq: 3 | Sender TS: 6597022567877 | Receiver TS: 6597022634131 | Difference: 66254 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 12 | Device: 4 | Seq: 3 | Sender TS: 6597022665698 | Receiver TS: 6597022738467 | Difference: 72769 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 13 | Device: 2 | Seq: 4 | Sender TS: 6597122290527 | Receiver TS: 6597122515404 | Difference: 224877 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 14 | Device: 1 | Seq: 4 | Sender TS: 6597122310153 | Receiver TS: 6597122548827 | Difference: 238674 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 15 | Device: 3 | Seq: 4 | Sender TS: 6597122543574 | Receiver TS: 6597122715519 | Difference: 171945 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 16 | Device: 4 | Seq: 4 | Sender TS: 6597122633643 | Receiver TS: 6597122724178 | Difference: 90535 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 17 | Device: 2 | Seq: 5 | Sender TS: 6597222145539 | Receiver TS: 6597222355133 | Difference: 209594 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 18 | Device: 1 | Seq: 5 | Sender TS: 6597222305381 | Receiver TS: 6597222380304 | Difference: 74923 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 19 | Device: 3 | Seq: 5 | Sender TS: 6597222458237 | Receiver TS: 6597222493650 | Difference: 35413 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 20 | Device: 4 | Seq: 5 | Sender TS: 6597222581280 | Receiver TS: 6597222651623 | Difference: 70343 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 21 | Device: 2 | Seq: 6 | Sender TS: 6597322179403 | Receiver TS: 6597322413344 | Difference: 233941 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 22 | Device: 1 | Seq: 6 | Sender TS: 6597322269439 | Receiver TS: 6597322444081 | Difference: 174642 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 23 | Device: 3 | Seq: 6 | Sender TS: 6597322397352 | Receiver TS: 6597322448953 | Difference: 51601 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 24 | Device: 4 | Seq: 6 | Sender TS: 6597322650614 | Receiver TS: 6597322811930 | Difference: 161316 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 25 | Device: 2 | Seq: 7 | Sender TS: 6597422235196 | Receiver TS: 6597422383027 | Difference: 147831 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 26 | Device: 3 | Seq: 7 | Sender TS: 6597422387977 | Receiver TS: 6597422413110 | Difference: 25133 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 27 | Device: 1 | Seq: 7 | Sender TS: 6597422373076 | Receiver TS: 6597422417719 | Difference: 44643 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 28 | Device: 4 | Seq: 7 | Sender TS: 6597422774436 | Receiver TS: 6597422945677 | Difference: 171241 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 29 | Device: 2 | Seq: 8 | Sender TS: 6597522209137 | Receiver TS: 6597522389920 | Difference: 180783 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 30 | Device: 1 | Seq: 8 | Sender TS: 6597522258470 | Receiver TS: 6597522416942 | Difference: 158472 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 31 | Device: 3 | Seq: 8 | Sender TS: 6597522420557 | Receiver TS: 6597522420783 | Difference: 226 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 32 | Device: 4 | Seq: 8 | Sender TS: 6597522684995 | Receiver TS: 6597522836610 | Difference: 151615 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 33 | Device: 2 | Seq: 9 | Sender TS: 6597622132886 | Receiver TS: 6597622295603 | Difference: 162717 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 34 | Device: 1 | Seq: 9 | Sender TS: 6597622255031 | Receiver TS: 6597622323631 | Difference: 68600 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 35 | Device: 3 | Seq: 9 | Sender TS: 6597622451683 | Receiver TS: 6597622521386 | Difference: 69703 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 36 | Device: 4 | Seq: 9 | Sender TS: 6597622728325 | Receiver TS: 6597622889809 | Difference: 161484 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 37 | Device: 1 | Seq: 10 | Sender TS: 6597722166767 | Receiver TS: 6597722355377 | Difference: 188610 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 38 | Device: 2 | Seq: 10 | Sender TS: 6597722173933 | Receiver TS: 6597722371265 | Difference: 197332 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 39 | Device: 3 | Seq: 10 | Sender TS: 6597722453742 | Receiver TS: 6597722616240 | Difference: 162498 ns | Bytes: 20 | Status: IN_ORDER
+Packet: 40 | Device: 4 | Seq: 10 | Sender TS: 6597722730068 | Receiver TS: 6597722882890 | Difference: 152822 ns | Bytes: 20 | Status: IN_ORDER
+
+Receiver Summary
+================
+Expected unique packets: 40
+Valid packets: 40
+Unique packets: 40
+Invalid packets: 0
+Unique device IDs: 4
+
+Per-Device Statistics
+=====================
+
+Device 1
+Total packets: 10
+Unique packets: 10
+Highest sequence: 10
+Duplicate packets: 0
+Out-of-order packets: 0
+Gap events: 0
+Missing sequences up to highest: 0
+
+Device 2
+Total packets: 10
+Unique packets: 10
+Highest sequence: 10
+Duplicate packets: 0
+Out-of-order packets: 0
+Gap events: 0
+Missing sequences up to highest: 0
+
+Device 3
+Total packets: 10
+Unique packets: 10
+Highest sequence: 10
+Duplicate packets: 0
+Out-of-order packets: 0
+Gap events: 0
+Missing sequences up to highest: 0
+
+Device 4
+Total packets: 10
+Unique packets: 10
+Highest sequence: 10
+Duplicate packets: 0
+Out-of-order packets: 0
+Gap events: 0
+Missing sequences up to highest: 0
+
+Global Sequence Statistics
+==========================
+Total duplicate packets: 0
+Total out-of-order packets: 0
+Total gap events: 0
+Total missing sequences: 0
+
+Termination reason: Expected unique packet count reached
