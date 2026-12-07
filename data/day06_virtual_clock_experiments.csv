@@ -1,0 +1,7 @@
+experiment_id,skew_ppm,offset_ns,nominal_wait_seconds,theoretical_clock_error_ns,measured_time_difference_ns,estimated_processing_communication_ns
+E1,25,0,30,750000,-58050,691950
+E2,0,0,30,0,669402,669402
+E3,-15,0,30,-450000,829037,379037
+E4,0,5000000,30,5000000,-4770457,229543
+E5,0,-5000000,30,-5000000,5386190,386190
+E6,25,5000000,30,5750000,-5008502,741498

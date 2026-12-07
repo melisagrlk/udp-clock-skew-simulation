@@ -1,0 +1,10 @@
+metric,value,unit
+experiment_count,6,count
+unit_tests_passed,12,count
+unit_tests_failed,0,count
+argument_tests_passed,7,count
+argument_tests_failed,0,count
+minimum_estimated_processing_communication,229543,ns
+maximum_estimated_processing_communication,741498,ns
+mean_estimated_processing_communication,516270,ns
+range_estimated_processing_communication,511955,ns
