@@ -1,0 +1,4 @@
+packet_index,device_id,sequence_number,sender_timestamp_ns,receiver_timestamp_ns,time_difference_ns,packet_size_bytes,sequence_status
+1,1,1,4141573978128,4141574101293,123165,20,IN_ORDER
+2,1,2,4141674231838,4141674505403,273565,20,IN_ORDER
+3,1,3,4141774221390,4141774678968,457578,20,IN_ORDER

@@ -1,0 +1,14 @@
+test_id,test_name,observed_result,result
+V1,CSV header,Expected header accepted,PASS
+V2,Column count,Eight columns accepted,PASS
+V3,Packet index,Sequential indices accepted,PASS
+V4,Mathematical consistency,Valid differences accepted and incorrect difference rejected,PASS
+V5,Packet size,20-byte packet records accepted,PASS
+V6,Sequence status,Supported status values accepted,PASS
+V7,Timestamp monotonicity,Nondecreasing receiver timestamps accepted,PASS
+V8,Invalid packet exclusion,Three invalid packets excluded from CSV,PASS
+V9,Duplicate packet logging,One duplicate packet recorded,PASS
+V10,Gap and out-of-order logging,One gap and one out-of-order packet recorded,PASS
+V11,Timeout handling,Three records preserved and CSV closed,PASS
+V12,Backward compatibility,Receiver completed with CSV disabled,PASS
+V13,Invalid CSV path,Invalid path rejected with exit code 1,PASS

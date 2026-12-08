@@ -1,0 +1,29 @@
+UDP Sender Configuration
+========================
+Device ID: 2
+Clock skew: -15 ppm
+Clock offset: 0 ns
+Clock rate: 0.999985000
+Packet count: 10
+Transmission interval: 100 ms
+Destination: 127.0.0.1:9000
+
+Starting transmission...
+Device: 2 | Seq: 1 | Timestamp: 4420588866899 ns | Bytes: 20
+Device: 2 | Seq: 2 | Timestamp: 4420688955276 ns | Bytes: 20
+Device: 2 | Seq: 3 | Timestamp: 4420788999542 ns | Bytes: 20
+Device: 2 | Seq: 4 | Timestamp: 4420888937936 ns | Bytes: 20
+Device: 2 | Seq: 5 | Timestamp: 4420988929431 ns | Bytes: 20
+Device: 2 | Seq: 6 | Timestamp: 4421089016737 ns | Bytes: 20
+Device: 2 | Seq: 7 | Timestamp: 4421189026202 ns | Bytes: 20
+Device: 2 | Seq: 8 | Timestamp: 4421289050888 ns | Bytes: 20
+Device: 2 | Seq: 9 | Timestamp: 4421388889406 ns | Bytes: 20
+Device: 2 | Seq: 10 | Timestamp: 4421488953575 ns | Bytes: 20
+
+Transmission Summary
+====================
+Device ID: 2
+Attempted packets: 10
+Successful sends: 10
+Failed sends: 0
+Elapsed time: 0.900133 seconds

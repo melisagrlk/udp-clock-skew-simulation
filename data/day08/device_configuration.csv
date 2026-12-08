@@ -1,0 +1,5 @@
+device_id,configured_skew_ppm,configured_offset_ns,clock_rate,interval_ms
+1,25,0,1.000025,100
+2,-15,0,0.999985,100
+3,50,0,1.000050,100
+4,-40,0,0.999960,100

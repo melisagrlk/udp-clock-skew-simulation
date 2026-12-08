@@ -1,0 +1,4 @@
+experiment_id,device_count,packets_per_device,interval_ms,nominal_duration_seconds,expected_packets,valid_packets,unique_packets,invalid_packets,duplicate_packets,out_of_order_packets,gap_events,missing_sequences,csv_records,csv_lines,validator_valid_records,validator_invalid_records,delivery_rate_percent
+E1,4,10,100,0.9,40,40,40,0,0,0,0,0,40,41,40,0,100
+E2,4,100,100,9.9,400,400,400,0,0,0,0,0,400,401,400,0,100
+E3,4,600,100,59.9,2400,2400,2400,0,0,0,0,0,2400,2401,2400,0,100

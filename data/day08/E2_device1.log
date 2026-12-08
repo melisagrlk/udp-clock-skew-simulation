@@ -1,0 +1,119 @@
+UDP Sender Configuration
+========================
+Device ID: 1
+Clock skew: 25 ppm
+Clock offset: 0 ns
+Clock rate: 1.000025000
+Packet count: 100
+Transmission interval: 100 ms
+Destination: 127.0.0.1:9000
+
+Starting transmission...
+Device: 1 | Seq: 1 | Timestamp: 4802936710274 ns | Bytes: 20
+Device: 1 | Seq: 2 | Timestamp: 4803036884169 ns | Bytes: 20
+Device: 1 | Seq: 3 | Timestamp: 4803136812613 ns | Bytes: 20
+Device: 1 | Seq: 4 | Timestamp: 4803237019247 ns | Bytes: 20
+Device: 1 | Seq: 5 | Timestamp: 4803336907173 ns | Bytes: 20
+Device: 1 | Seq: 6 | Timestamp: 4803437053149 ns | Bytes: 20
+Device: 1 | Seq: 7 | Timestamp: 4803536909398 ns | Bytes: 20
+Device: 1 | Seq: 8 | Timestamp: 4803636864598 ns | Bytes: 20
+Device: 1 | Seq: 9 | Timestamp: 4803736837120 ns | Bytes: 20
+Device: 1 | Seq: 10 | Timestamp: 4803836871988 ns | Bytes: 20
+Device: 1 | Seq: 11 | Timestamp: 4803936991232 ns | Bytes: 20
+Device: 1 | Seq: 12 | Timestamp: 4804036934943 ns | Bytes: 20
+Device: 1 | Seq: 13 | Timestamp: 4804136930973 ns | Bytes: 20
+Device: 1 | Seq: 14 | Timestamp: 4804237122837 ns | Bytes: 20
+Device: 1 | Seq: 15 | Timestamp: 4804336792289 ns | Bytes: 20
+Device: 1 | Seq: 16 | Timestamp: 4804436892699 ns | Bytes: 20
+Device: 1 | Seq: 17 | Timestamp: 4804536885226 ns | Bytes: 20
+Device: 1 | Seq: 18 | Timestamp: 4804636964034 ns | Bytes: 20
+Device: 1 | Seq: 19 | Timestamp: 4804737160843 ns | Bytes: 20
+Device: 1 | Seq: 20 | Timestamp: 4804836969334 ns | Bytes: 20
+Device: 1 | Seq: 21 | Timestamp: 4804936973438 ns | Bytes: 20
+Device: 1 | Seq: 22 | Timestamp: 4805036936552 ns | Bytes: 20
+Device: 1 | Seq: 23 | Timestamp: 4805136869402 ns | Bytes: 20
+Device: 1 | Seq: 24 | Timestamp: 4805236836828 ns | Bytes: 20
+Device: 1 | Seq: 25 | Timestamp: 4805336853696 ns | Bytes: 20
+Device: 1 | Seq: 26 | Timestamp: 4805436952065 ns | Bytes: 20
+Device: 1 | Seq: 27 | Timestamp: 4805536818988 ns | Bytes: 20
+Device: 1 | Seq: 28 | Timestamp: 4805636868436 ns | Bytes: 20
+Device: 1 | Seq: 29 | Timestamp: 4805736853052 ns | Bytes: 20
+Device: 1 | Seq: 30 | Timestamp: 4805836837566 ns | Bytes: 20
+Device: 1 | Seq: 31 | Timestamp: 4805937008811 ns | Bytes: 20
+Device: 1 | Seq: 32 | Timestamp: 4806037008051 ns | Bytes: 20
+Device: 1 | Seq: 33 | Timestamp: 4806136899089 ns | Bytes: 20
+Device: 1 | Seq: 34 | Timestamp: 4806237019923 ns | Bytes: 20
+Device: 1 | Seq: 35 | Timestamp: 4806336919730 ns | Bytes: 20
+Device: 1 | Seq: 36 | Timestamp: 4806436900806 ns | Bytes: 20
+Device: 1 | Seq: 37 | Timestamp: 4806536841887 ns | Bytes: 20
+Device: 1 | Seq: 38 | Timestamp: 4806636925244 ns | Bytes: 20
+Device: 1 | Seq: 39 | Timestamp: 4806736948943 ns | Bytes: 20
+Device: 1 | Seq: 40 | Timestamp: 4806836955035 ns | Bytes: 20
+Device: 1 | Seq: 41 | Timestamp: 4806936891100 ns | Bytes: 20
+Device: 1 | Seq: 42 | Timestamp: 4807037012697 ns | Bytes: 20
+Device: 1 | Seq: 43 | Timestamp: 4807136938813 ns | Bytes: 20
+Device: 1 | Seq: 44 | Timestamp: 4807237102929 ns | Bytes: 20
+Device: 1 | Seq: 45 | Timestamp: 4807337080184 ns | Bytes: 20
+Device: 1 | Seq: 46 | Timestamp: 4807437109445 ns | Bytes: 20
+Device: 1 | Seq: 47 | Timestamp: 4807536992090 ns | Bytes: 20
+Device: 1 | Seq: 48 | Timestamp: 4807637111349 ns | Bytes: 20
+Device: 1 | Seq: 49 | Timestamp: 4807736957239 ns | Bytes: 20
+Device: 1 | Seq: 50 | Timestamp: 4807837091104 ns | Bytes: 20
+Device: 1 | Seq: 51 | Timestamp: 4807937157873 ns | Bytes: 20
+Device: 1 | Seq: 52 | Timestamp: 4808037157580 ns | Bytes: 20
+Device: 1 | Seq: 53 | Timestamp: 4808136891924 ns | Bytes: 20
+Device: 1 | Seq: 54 | Timestamp: 4808237030603 ns | Bytes: 20
+Device: 1 | Seq: 55 | Timestamp: 4808337009874 ns | Bytes: 20
+Device: 1 | Seq: 56 | Timestamp: 4808436978245 ns | Bytes: 20
+Device: 1 | Seq: 57 | Timestamp: 4808536956774 ns | Bytes: 20
+Device: 1 | Seq: 58 | Timestamp: 4808637067038 ns | Bytes: 20
+Device: 1 | Seq: 59 | Timestamp: 4808737156088 ns | Bytes: 20
+Device: 1 | Seq: 60 | Timestamp: 4808837076909 ns | Bytes: 20
+Device: 1 | Seq: 61 | Timestamp: 4808937000962 ns | Bytes: 20
+Device: 1 | Seq: 62 | Timestamp: 4809037258698 ns | Bytes: 20
+Device: 1 | Seq: 63 | Timestamp: 4809137110678 ns | Bytes: 20
+Device: 1 | Seq: 64 | Timestamp: 4809237208296 ns | Bytes: 20
+Device: 1 | Seq: 65 | Timestamp: 4809337259787 ns | Bytes: 20
+Device: 1 | Seq: 66 | Timestamp: 4809436980132 ns | Bytes: 20
+Device: 1 | Seq: 67 | Timestamp: 4809537055577 ns | Bytes: 20
+Device: 1 | Seq: 68 | Timestamp: 4809637301090 ns | Bytes: 20
+Device: 1 | Seq: 69 | Timestamp: 4809737174178 ns | Bytes: 20
+Device: 1 | Seq: 70 | Timestamp: 4809837272467 ns | Bytes: 20
+Device: 1 | Seq: 71 | Timestamp: 4809936962075 ns | Bytes: 20
+Device: 1 | Seq: 72 | Timestamp: 4810037248352 ns | Bytes: 20
+Device: 1 | Seq: 73 | Timestamp: 4810137008143 ns | Bytes: 20
+Device: 1 | Seq: 74 | Timestamp: 4810237311174 ns | Bytes: 20
+Device: 1 | Seq: 75 | Timestamp: 4810336962033 ns | Bytes: 20
+Device: 1 | Seq: 76 | Timestamp: 4810437046830 ns | Bytes: 20
+Device: 1 | Seq: 77 | Timestamp: 4810537140850 ns | Bytes: 20
+Device: 1 | Seq: 78 | Timestamp: 4810637140084 ns | Bytes: 20
+Device: 1 | Seq: 79 | Timestamp: 4810737201291 ns | Bytes: 20
+Device: 1 | Seq: 80 | Timestamp: 4810837140170 ns | Bytes: 20
+Device: 1 | Seq: 81 | Timestamp: 4810937189126 ns | Bytes: 20
+Device: 1 | Seq: 82 | Timestamp: 4811037100389 ns | Bytes: 20
+Device: 1 | Seq: 83 | Timestamp: 4811137219349 ns | Bytes: 20
+Device: 1 | Seq: 84 | Timestamp: 4811237106802 ns | Bytes: 20
+Device: 1 | Seq: 85 | Timestamp: 4811337255664 ns | Bytes: 20
+Device: 1 | Seq: 86 | Timestamp: 4811437186034 ns | Bytes: 20
+Device: 1 | Seq: 87 | Timestamp: 4811537424560 ns | Bytes: 20
+Device: 1 | Seq: 88 | Timestamp: 4811637207985 ns | Bytes: 20
+Device: 1 | Seq: 89 | Timestamp: 4811737134552 ns | Bytes: 20
+Device: 1 | Seq: 90 | Timestamp: 4811837039436 ns | Bytes: 20
+Device: 1 | Seq: 91 | Timestamp: 4811937201270 ns | Bytes: 20
+Device: 1 | Seq: 92 | Timestamp: 4812037082378 ns | Bytes: 20
+Device: 1 | Seq: 93 | Timestamp: 4812136982240 ns | Bytes: 20
+Device: 1 | Seq: 94 | Timestamp: 4812237396287 ns | Bytes: 20
+Device: 1 | Seq: 95 | Timestamp: 4812337290320 ns | Bytes: 20
+Device: 1 | Seq: 96 | Timestamp: 4812437245747 ns | Bytes: 20
+Device: 1 | Seq: 97 | Timestamp: 4812537187410 ns | Bytes: 20
+Device: 1 | Seq: 98 | Timestamp: 4812637250500 ns | Bytes: 20
+Device: 1 | Seq: 99 | Timestamp: 4812737429309 ns | Bytes: 20
+Device: 1 | Seq: 100 | Timestamp: 4812837168058 ns | Bytes: 20
+
+Transmission Summary
+====================
+Device ID: 1
+Attempted packets: 100
+Successful sends: 100
+Failed sends: 0
+Elapsed time: 9.900255 seconds

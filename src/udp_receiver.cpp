@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <array>
 #include <algorithm>
@@ -9,6 +8,7 @@
 #include <set>
 #include <stdexcept>
 #include <cerrno>
+#include <memory>
 
 #include <sys/socket.h>
 #include <sys/time.h>
@@ -17,11 +17,13 @@
 
 #include "serialization.hpp"
 #include "timestamp.hpp"
+#include "csv_logger.hpp"
 
 struct ReceiverConfig
 {
     std::uint32_t expected_packets = 10;
     std::uint32_t timeout_seconds = 10;
+    std::string csv_path;
 };
 
 struct DeviceSequenceStats
@@ -71,11 +73,11 @@ ReceiverConfig parse_arguments(
         return config;
     }
 
-    if (argc != 3)
+    if (argc != 3 && argc != 4)
     {
         throw std::invalid_argument(
             "Usage: ./build/udp_receiver "
-            "[expected_packets timeout_seconds]");
+            "[expected_packets timeout_seconds [csv_path]]");
     }
 
     config.expected_packets =
@@ -87,6 +89,15 @@ ReceiverConfig parse_arguments(
         parse_positive_uint32(
             argv[2], 3600,
             "Receive timeout");
+
+    if (argc == 4)
+    {
+        config.csv_path = argv[3];
+        if (config.csv_path.empty())
+        {
+            throw std::invalid_argument("CSV path cannot be empty.");
+        }
+    }
 
     return config;
 }
@@ -181,6 +192,12 @@ int main(int argc, char* argv[])
                 "Socket bind failed.");
         }
 
+        std::unique_ptr<clockskew::CsvLogger> logger;
+        if (!config.csv_path.empty())
+        {
+            logger = std::make_unique<clockskew::CsvLogger>(config.csv_path);
+        }
+
         std::cout << "Multi-Packet UDP Receiver\n";
         std::cout << "=========================\n";
         std::cout << "Listening on 127.0.0.1:9000\n";
@@ -191,6 +208,10 @@ int main(int argc, char* argv[])
         std::cout << "Receive timeout: "
                   << config.timeout_seconds
                   << " seconds\n\n";
+
+        std::cout << "CSV logging: "
+                  << (logger ? config.csv_path : "Disabled")
+                  << "\n\n";
 
         std::uint64_t valid_packets = 0;
         std::uint64_t invalid_packets = 0;
@@ -320,6 +341,21 @@ int main(int argc, char* argv[])
                 ++unique_packets;
             }
 
+            if (logger)
+            {
+                const clockskew::MeasurementRecord record{
+                    valid_packets,
+                    packet.device_id,
+                    packet.sequence_number,
+                    packet.sender_timestamp,
+                    receiver_timestamp,
+                    time_difference_ns,
+                    static_cast<std::uint32_t>(received_bytes),
+                    sequence_status
+                };
+                logger->log(record);
+            }
+
             std::cout
                 << "Packet: " << valid_packets
                 << " | Device: " << packet.device_id
@@ -334,6 +370,11 @@ int main(int argc, char* argv[])
                 << received_bytes
                 << " | Status: "
                 << sequence_status << '\n';
+        }
+
+        if (logger)
+        {
+            logger->close();
         }
 
         std::uint64_t total_duplicates = 0;
@@ -439,6 +480,16 @@ int main(int argc, char* argv[])
                       ? "Receive timeout"
                       : "Expected unique packet count reached")
                   << '\n';
+
+        if (logger)
+        {
+            std::cout << "\nCSV Logging Summary\n";
+            std::cout << "===================\n";
+            std::cout << "CSV path: " << config.csv_path << '\n';
+            std::cout << "Records written: "
+                      << logger->get_record_count() << '\n';
+            std::cout << "CSV file closed successfully.\n";
+        }
 
         close(sockfd);
         sockfd = -1;
