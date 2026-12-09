@@ -40,7 +40,8 @@ udp-clock-skew-simulation/
 │   ├── timestamp.hpp
 │   ├── virtual_clock.hpp
 │   ├── csv_logger.hpp
-│   └── jitter_simulator.hpp
+│   ├── jitter_simulator.hpp
+│   └── minimum_offset_filter.hpp
 ├── src/
 │   ├── udp_sender.cpp
 │   ├── udp_receiver.cpp
@@ -49,7 +50,9 @@ udp-clock-skew-simulation/
 │   ├── virtual_clock.cpp
 │   ├── csv_logger.cpp
 │   ├── jitter_simulator.cpp
-│   └── jitter_analysis.cpp
+│   ├── jitter_analysis.cpp
+│   ├── minimum_offset_filter.cpp
+│   └── filter_analysis.cpp
 ├── tests/
 │   ├── test_probe_packet.cpp
 │   ├── test_byte_order.cpp
@@ -61,7 +64,9 @@ udp-clock-skew-simulation/
 │   ├── test_sequence_packets.cpp
 │   ├── test_csv_logger.cpp
 │   ├── test_csv_validation.cpp
-│   └── test_jitter_simulator.cpp
+│   ├── test_jitter_simulator.cpp
+│   ├── test_minimum_offset_filter.cpp
+│   └── test_filter_validation.cpp
 ├── scripts/
 │   └── run_jitter_experiments.sh
 ├── docs/
@@ -71,13 +76,15 @@ udp-clock-skew-simulation/
 │   ├── virtual-clock-model.md
 │   ├── multiple-virtual-devices.md
 │   ├── csv-data-logging.md
-│   └── jitter-simulation-and-analysis.md
+│   ├── jitter-simulation-and-analysis.md
+│   └── minimum-offset-filtering.md
 ├── data/
 │   ├── day05_baseline_measurements.csv
 │   ├── day06_virtual_clock_experiments.csv
 │   ├── day07/                 # Experiment logs
 │   ├── day08/                 # CSV datasets and sender logs
-│   └── day09/                 # Jitter experiments and integration data
+│   ├── day09/                 # Jitter experiments and integration data
+│   └── day10/                 # Normalized and filtered measurements
 ├── results/
 │   ├── day05_baseline_statistics.csv
 │   ├── day06_virtual_clock_statistics.csv
@@ -89,7 +96,9 @@ udp-clock-skew-simulation/
 │   ├── day09_device_statistics.csv
 │   ├── day09_jitter_summary.csv
 │   ├── day09_matching_validation.csv
-│   └── day09_theoretical_comparison.csv
+│   ├── day09_theoretical_comparison.csv
+│   └── day10/
+│       └── filter_summary.csv
 ├── build/                     # Generated files, ignored by Git
 ├── .gitignore
 └── README.md
@@ -400,7 +409,7 @@ Four independent senders used configured skew values +25, -15, +50 and -40 ppm, 
 | E2 | 100 | 9.9 | 400 | 400 | 100 |
 | E3 | 600 | 59.9 | 2400 | 2400 | 100 |
 
-Recorded results report zero invalid, duplicate, out-of-order, gap and missing counts in all three experiments. All twelve sender logs were verified, confirming 2840 successful sends and zero failed sends. These are loopback observations, not a guarantee of UDP reliability. Durations are scheduled, not measured runtimes. No skew estimation or classification has been performed.
+Recorded results report zero invalid, duplicate, out-of-order, gap and missing counts in all three experiments. All twelve sender logs were verified, confirming 2840 successful sends and zero failed sends. These are loopback observations, not a guarantee of UDP reliability. Durations are scheduled, not measured runtimes. At Day 7, no skew estimation or classification had been performed.
 
 [Experiment summary](results/day07_multiple_device_experiments.csv) · [Sequence test results](results/day07_sequence_validation_tests.csv) · [Raw logs](data/day07/)
 
@@ -530,6 +539,47 @@ The experiment script accepts J0 through J6 individually and refuses existing ta
 - [Theoretical comparison](results/day09_theoretical_comparison.csv)
 - [Analysis tests](results/day09_analysis_tests.csv)
 
+## Day 10 Minimum Offset Filtering
+
+Measurements are grouped by device and sorted by sequence number. Each device uses its first measurement as the reference:
+
+```text
+x_i = r_i - r_1
+y_i = (r_i - r_1) - (s_i - s_1)
+window_index = x_i / window_size_ns  (integer division)
+```
+
+All calculations use integer nanoseconds. Each nonempty 10-second window retains the minimum relative offset and its actual elapsed receiver timestamp. Ties are resolved by earlier elapsed time and then lower sequence number. Empty windows are omitted. Window boundaries are half-open.
+
+| Experiment | Raw measurements | Selected minima | Reduction |
+|---|---:|---:|---:|
+| J0_disabled | 2400 | 24 | 99% |
+| J1_constant_5ms | 2400 | 24 | 99% |
+| J2_uniform_0_5ms | 2400 | 24 | 99% |
+| J3_uniform_2ms | 2400 | 24 | 99% |
+| J4_uniform_5ms | 2400 | 24 | 99% |
+| J5_uniform_10ms | 2400 | 24 | 99% |
+| J6_normal | 2400 | 24 | 99% |
+| Total | 16800 | 168 | 99% |
+
+Each device has 600 normalized samples and six selected minima per experiment. Window sample counts can vary. All 26 unit tests passed; independent validation verified all 168 minima and coverage of all 16800 measurements. Reprocessing the same input produced identical data files and summary. The validator checks minima against normalized data, not normalization against original receiver timestamps.
+
+```bash
+mkdir -p build
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/minimum_offset_filter.cpp src/filter_analysis.cpp -o build/filter_analysis
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/minimum_offset_filter.cpp tests/test_minimum_offset_filter.cpp -o build/test_minimum_offset_filter
+g++ -std=c++17 -Wall -Wextra -Wpedantic tests/test_filter_validation.cpp -o build/test_filter_validation
+./build/test_minimum_offset_filter
+./build/filter_analysis data/day09/experiments data/day10 results/day10/filter_summary.csv 10
+./build/test_filter_validation data/day10
+```
+
+The batch analyzer requires the seven complete, in-order datasets. It supports integer window durations from 1 to 3600 seconds; the independent validator is specific to the 10-second configuration. Existing output files are overwritten. The 99% reduction is a sample-count reduction, not a demonstrated reduction in estimation error.
+
+- [Normalized and filtered datasets](data/day10/)
+- [Filter summary](results/day10/filter_summary.csv)
+- [Detailed documentation](docs/minimum-offset-filtering.md)
+
 ## Planned Clock-Skew Estimation Methodology
 
 1. Generate sender and receiver timestamps (implemented).
@@ -537,8 +587,8 @@ The experiment script accepts J0 through J6 individually and refuses existing ta
 3. Generate repeated measurements for multiple virtual devices (implemented).
 4. Automatically log and validate measurements in CSV (implemented).
 5. Introduce controlled simulated jitter (implemented).
-6. Normalize timestamps relative to initial measurements for each device.
-7. Apply window-minimum filtering.
+6. Normalize timestamps relative to initial measurements for each device (implemented).
+7. Apply window-minimum filtering (implemented).
 8. Estimate clock skew using OLS regression. With receiver-minus-sender differences, a faster sender produces a negative slope under the ideal model.
 9. Construct simulated device profiles and perform classification.
 10. Evaluate estimation accuracy, repeatability and classification performance.
@@ -556,7 +606,7 @@ Checked items represent implemented technical milestones, not necessarily comple
 - [x] Day 7 - Multiple virtual devices
 - [x] Day 8 - CSV measurement logging and validation
 - [x] Day 9 - Application-level jitter simulation and analysis
-- [ ] Day 10 - Window-minimum filtering
+- [x] Day 10 - Window-minimum filtering
 - [ ] Day 11 - OLS clock-skew estimation
 - [ ] Day 12 - Virtual device classification
 - [ ] Day 13 - Experimental evaluation
@@ -565,7 +615,7 @@ Checked items represent implemented technical milestones, not necessarily comple
 
 ## Current Project Status
 
-Days 1–9 technical milestones are implemented. Day 8 regression and Git synchronization completed (31e769a). Day 9 jitter unit tests (35/35), analyzer tests (8/8), and matching of 16800 packets passed. Final Day 9 regression and Git synchronization remain pending at this revision. Next technical milestone: window-minimum filtering.
+Days 1–10 technical milestones are implemented. Day 9 jitter tests (35/35), analyzer tests (8/8), and matching of 16800 packets passed. Day 10 unit tests (26/26), independent minimum-selection validation (7/7 experiments), and byte-for-byte output reproducibility passed. Day 10 Git synchronization remains pending. Next technical milestone: OLS clock-skew estimation.
 
 ## Current Limitations
 
@@ -578,7 +628,7 @@ Days 1–9 technical milestones are implemented. Day 8 regression and Git synchr
 - CSV logging may affect subsequent packet processing. Existing output paths are overwritten.
 - Abrupt termination may lose buffered records; stream flushing does not guarantee physical disk persistence. Disk-full and abrupt termination scenarios have not been evaluated.
 - CSV validation does not detect every possible error or reconstruct sequence state.
-- Artificial jitter is implemented using application-level waits, not physical network emulation. Filtering, regression and classification remain unimplemented.
+- Artificial jitter is implemented using application-level waits, not physical network emulation. Filtering is implemented; regression and classification remain unimplemented.
 - One primary run per jitter condition; reused seeds and shared scheduling limit independence. Actual waits may exceed requested bounds.
 - The Day 9 analyzer requires the fixed complete, in-order experiment configurations.
 - Pure network delay is not isolated; clock skew has not yet been estimated from measurements.
@@ -596,6 +646,7 @@ This is a controlled single-computer simulation study. Virtual devices are repre
 - [Multiple Virtual Devices and Sequence Validation](docs/multiple-virtual-devices.md)
 - [CSV Data Logging and Validation](docs/csv-data-logging.md)
 - [Jitter Simulation and Analysis](docs/jitter-simulation-and-analysis.md)
+- [Minimum Offset Filtering](docs/minimum-offset-filtering.md)
 
 ## References
 
