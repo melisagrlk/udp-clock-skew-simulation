@@ -1,0 +1,6 @@
+device_id,sequence_number,sender_timestamp_ns,requested_delay_ns,actual_delay_ns,wait_error_ns,send_success
+1,1,7070417352696,0,0,0,1
+1,2,7070517804530,0,0,0,1
+1,3,7070617674337,0,0,0,1
+1,4,7070717741978,0,0,0,1
+1,5,7070817746563,0,0,0,1

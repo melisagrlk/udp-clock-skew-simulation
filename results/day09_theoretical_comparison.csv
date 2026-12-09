@@ -1,0 +1,8 @@
+experiment_id,theoretical_mean_ms,measured_mean_ms,mean_relative_error_percent,theoretical_stddev_ms,measured_stddev_ms,stddev_relative_error_percent
+J0_disabled,0,0,NA,0,0,NA
+J1_constant_5ms,5,5,0,0,0,NA
+J2_uniform_0_5ms,0.25,0.249510302,0.195879,0.144337567,0.144555219,0.150794
+J3_uniform_2ms,1,0.997950576,0.204942,0.577350269,0.578197236,0.146699
+J4_uniform_5ms,2.5,2.494969965,0.201201,1.443375673,1.445509805,0.147857
+J5_uniform_10ms,5,4.994639442,0.107211,2.886751346,2.892645771,0.204189
+J6_normal,5,5.039740855,0.794817,1.977432662,1.940890274,1.847971

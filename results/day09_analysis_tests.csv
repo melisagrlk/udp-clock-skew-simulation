@@ -1,0 +1,9 @@
+test_id,test_name,expected_result,actual_result,result
+T1,Valid dataset,Exit 0,Exit 0,PASS
+T2,Incorrect wait error,Exit 1,Exit 1,PASS
+T3,Incorrect receiver difference,Exit 1,Exit 1,PASS
+T4,Missing sender record,Exit 1,Exit 1,PASS
+T5,Duplicate sender record,Exit 1,Exit 1,PASS
+T6,Sender receiver matching error,Exit 1,Exit 1,PASS
+T7,Invalid jitter range,Exit 1,Exit 1,PASS
+T8,Statistical calculation validation,Expected values,Expected values,PASS

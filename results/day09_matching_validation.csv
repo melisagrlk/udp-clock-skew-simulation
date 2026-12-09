@@ -1,0 +1,8 @@
+experiment_id,sender_records,receiver_records,matched_records,unmatched_records,result
+J0_disabled,2400,2400,2400,0,PASS
+J1_constant_5ms,2400,2400,2400,0,PASS
+J2_uniform_0_5ms,2400,2400,2400,0,PASS
+J3_uniform_2ms,2400,2400,2400,0,PASS
+J4_uniform_5ms,2400,2400,2400,0,PASS
+J5_uniform_10ms,2400,2400,2400,0,PASS
+J6_normal,2400,2400,2400,0,PASS

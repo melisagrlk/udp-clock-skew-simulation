@@ -1,0 +1,5 @@
+experiment_id,device_id,configured_skew_ppm,configured_offset_ns,jitter_mode,delay_ns,mean_ns,stddev_ns,seed,packet_count,interval_ms
+J6_normal,1,25,0,normal,10000000,5000000,2000000,43,600,100
+J6_normal,2,-15,0,normal,10000000,5000000,2000000,44,600,100
+J6_normal,3,50,0,normal,10000000,5000000,2000000,45,600,100
+J6_normal,4,-40,0,normal,10000000,5000000,2000000,46,600,100

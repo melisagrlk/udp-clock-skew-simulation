@@ -39,14 +39,17 @@ udp-clock-skew-simulation/
 │   ├── serialization.hpp
 │   ├── timestamp.hpp
 │   ├── virtual_clock.hpp
-│   └── csv_logger.hpp
+│   ├── csv_logger.hpp
+│   └── jitter_simulator.hpp
 ├── src/
 │   ├── udp_sender.cpp
 │   ├── udp_receiver.cpp
 │   ├── serialization.cpp
 │   ├── timestamp.cpp
 │   ├── virtual_clock.cpp
-│   └── csv_logger.cpp
+│   ├── csv_logger.cpp
+│   ├── jitter_simulator.cpp
+│   └── jitter_analysis.cpp
 ├── tests/
 │   ├── test_probe_packet.cpp
 │   ├── test_byte_order.cpp
@@ -57,26 +60,36 @@ udp-clock-skew-simulation/
 │   ├── test_virtual_clock.cpp
 │   ├── test_sequence_packets.cpp
 │   ├── test_csv_logger.cpp
-│   └── test_csv_validation.cpp
+│   ├── test_csv_validation.cpp
+│   └── test_jitter_simulator.cpp
+├── scripts/
+│   └── run_jitter_experiments.sh
 ├── docs/
 │   ├── probe-protocol.md
 │   ├── serialization-and-validation.md
 │   ├── timestamp-and-time-measurement.md
 │   ├── virtual-clock-model.md
 │   ├── multiple-virtual-devices.md
-│   └── csv-data-logging.md
+│   ├── csv-data-logging.md
+│   └── jitter-simulation-and-analysis.md
 ├── data/
 │   ├── day05_baseline_measurements.csv
 │   ├── day06_virtual_clock_experiments.csv
 │   ├── day07/                 # Experiment logs
-│   └── day08/                 # CSV datasets and sender logs
+│   ├── day08/                 # CSV datasets and sender logs
+│   └── day09/                 # Jitter experiments and integration data
 ├── results/
 │   ├── day05_baseline_statistics.csv
 │   ├── day06_virtual_clock_statistics.csv
 │   ├── day07_multiple_device_experiments.csv
 │   ├── day07_sequence_validation_tests.csv
 │   ├── day08_csv_experiments.csv
-│   └── day08_csv_validation_tests.csv
+│   ├── day08_csv_validation_tests.csv
+│   ├── day09_analysis_tests.csv
+│   ├── day09_device_statistics.csv
+│   ├── day09_jitter_summary.csv
+│   ├── day09_matching_validation.csv
+│   └── day09_theoretical_comparison.csv
 ├── build/                     # Generated files, ignored by Git
 ├── .gitignore
 └── README.md
@@ -98,7 +111,7 @@ Device 4 (-40 ppm) ----/         v
                          Measurement CSV --> CSV validator
 ```
 
-Each sender process has its own VirtualClock, device ID, sequence counter, socket and transmission schedule. All share the underlying monotonic reference clock. Each probe is serialized into 20 bytes; the receiver timestamps, validates, deserializes and tracks sequences independently per device.
+Each sender process has its own VirtualClock, JitterSimulator, device ID, sequence counter, socket and transmission schedule. Optional sender delay CSVs are matched to receiver measurements by device ID, sequence number and sender timestamp. All share the underlying monotonic reference clock. Each probe is serialized into 20 bytes; the receiver timestamps, validates, deserializes and tracks sequences independently per device.
 
 ## Custom UDP Probe Protocol
 
@@ -135,7 +148,7 @@ The receiver accepts only 20-byte payloads for deserialization. Both timestamps 
 
 ## Timestamp Generation and Time Measurement
 
-`get_timestamp_ns()` in the shared timestamp module uses `std::chrono::steady_clock`. Both processes share the monotonic reference clock in the current Linux/WSL2 environment. The sender obtains virtual time immediately before serialization; the receiver obtains reference time immediately after `recvfrom()` returns.
+`get_timestamp_ns()` in the shared timestamp module uses `std::chrono::steady_clock`. Both processes share the monotonic reference clock in the current Linux/WSL2 environment. The sender obtains virtual time before generating and applying the optional artificial wait, then serializes the probe; the receiver obtains reference time immediately after `recvfrom()` returns.
 
 The receiver computes `D = receiver_timestamp - sender_timestamp` using signed 64-bit arithmetic and displays nanoseconds (the Day 5 version also displayed microseconds and milliseconds). The difference includes clock effects, serialization, socket processing, scheduling and timestamp acquisition overhead. It is not isolated network latency or a clock-skew estimate.
 
@@ -168,19 +181,19 @@ The implementation uses long double arithmetic and rounds to integer nanoseconds
 Requirements: Ubuntu/Linux or WSL2, G++ with C++17 support and POSIX sockets.
 
 ```bash
-mkdir -p build data/day08
-g++ -std=c++17 -Wall -Wextra -Wpedantic -pthread -Iinclude src/udp_sender.cpp src/serialization.cpp src/timestamp.cpp src/virtual_clock.cpp -o build/udp_sender
+mkdir -p build data/day08 data/day09
+g++ -std=c++17 -Wall -Wextra -Wpedantic -pthread -Iinclude src/udp_sender.cpp src/serialization.cpp src/timestamp.cpp src/virtual_clock.cpp src/jitter_simulator.cpp -o build/udp_sender
 g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/udp_receiver.cpp src/serialization.cpp src/timestamp.cpp src/csv_logger.cpp -o build/udp_receiver
 ```
 
 ### Command-Line Arguments
 
 ```text
-./build/udp_sender [device_id skew_ppm offset_ns packet_count interval_ms]
+./build/udp_sender [device_id skew_ppm offset_ns packet_count interval_ms [jitter_mode delay_ns mean_ns stddev_ns seed [delay_csv_path]]]
 ./build/udp_receiver [expected_packets timeout_seconds [csv_path]]
 ```
 
-Supply all five sender arguments or none. For the receiver, supply no arguments, two arguments, or two arguments followed by a CSV output path. Sender defaults: 1, 0, 0, 10, 100. Receiver defaults: 10 unique packets and 10 seconds, CSV disabled. Sender count is limited to 100000 and interval to 60000 ms. Receiver count is limited to 1000000 and timeout to 3600 seconds. IDs and counts must be positive; skew must be finite with a positive clock rate. Offset is signed nanoseconds.
+Supply no sender arguments, all five base arguments, or the five base arguments followed by five jitter arguments and an optional sender CSV path. Jitter modes are disabled, constant, uniform and normal. Delay parameters are in nanoseconds; seed is an unsigned 32-bit integer. The default mode is disabled. For the receiver, supply no arguments, two arguments, or two arguments followed by a CSV output path. Sender defaults: 1, 0, 0, 10, 100. Receiver defaults: 10 unique packets and 10 seconds, CSV disabled. Sender count is limited to 100000 and interval to 60000 ms. Receiver count is limited to 1000000 and timeout to 3600 seconds. IDs and counts must be positive; skew must be finite with a positive clock rate. Offset is signed nanoseconds.
 
 The first packet is scheduled immediately; subsequent packets use steady_clock and sleep_until. Nominal transmission duration is `(packet_count - 1) * interval_ms`. The receiver timeout applies per blocking receive, not to the whole experiment. Duplicate packets do not count toward the unique target.
 
@@ -243,6 +256,8 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/timestamp.cpp src/virtual_
 g++ -std=c++17 -Wall -Wextra -Wpedantic -pthread -Iinclude tests/test_sequence_packets.cpp src/serialization.cpp src/timestamp.cpp -o build/test_sequence_packets
 g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/csv_logger.cpp tests/test_csv_logger.cpp -o build/test_csv_logger
 g++ -std=c++17 -Wall -Wextra -Wpedantic tests/test_csv_validation.cpp -o build/test_csv_validation
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/jitter_simulator.cpp tests/test_jitter_simulator.cpp -o build/test_jitter_simulator
+g++ -std=c++17 -Wall -Wextra -Wpedantic src/jitter_analysis.cpp -o build/jitter_analysis
 ```
 
 ### Run Unit Tests
@@ -255,6 +270,7 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic tests/test_csv_validation.cpp -o build/t
 ./build/test_timestamp
 ./build/test_virtual_clock
 ./build/test_csv_logger
+./build/test_jitter_simulator
 ```
 
 ### Earlier Test Results (Days 2–5)
@@ -481,13 +497,46 @@ The Day 8 directory also contains twelve sender logs. Temporary file I/O demonst
 ./build/test_csv_validation data/day08/E3_measurements.csv
 ```
 
+## Day 9 Jitter Simulation and Analysis
+
+The sender generates configurable requested delays after virtual timestamp capture, measures actual waiting with steady_clock, and sends the unchanged 20-byte UDP payload. Sender delay CSVs record requested delay, actual delay, wait error and local send success. Receiver CSVs retain the existing schema. The simulation is application-level, not physical network emulation.
+
+Four devices (skews +25, -15, +50, -40 ppm; zero offsets) each send 600 packets at 100 ms intervals with seeds 43–46. Seven experiments yield 16800 matched packets, with no observed loss or sequence anomalies. Each experiment has 2400 packets and a nominal 59.9-second schedule.
+
+| Experiment | Requested mean | Requested SD | Actual mean | Actual SD | Wait error mean | Receiver difference SD |
+|---|---:|---:|---:|---:|---:|---:|
+| J0 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 1.158296 |
+| J1 | 5.000000 | 0.000000 | 5.351931 | 0.229961 | 0.351931 | 1.288214 |
+| J2 | 0.249510 | 0.144555 | 0.493395 | 0.247206 | 0.243885 | 1.244458 |
+| J3 | 0.997951 | 0.578197 | 1.270665 | 0.618295 | 0.272715 | 1.337029 |
+| J4 | 2.494970 | 1.445510 | 2.806061 | 1.485402 | 0.311091 | 1.896360 |
+| J5 | 4.994639 | 2.892646 | 5.317852 | 2.910138 | 0.323213 | 3.105068 |
+| J6 | 5.039741 | 1.940890 | 5.350502 | 1.963427 | 0.310761 | 2.339316 |
+
+All table values are in milliseconds. J0 is disabled; J1 is constant 5 ms; J2–J5 are uniform with maxima 0.5, 2, 5 and 10 ms; J6 is clamped normal (mean 5 ms, input SD 2 ms, maximum 10 ms). All defined theoretical mean and SD relative errors are below 2%. Actual waiting differs from requested waiting due to timing overhead. Pooled receiver differences are not pure network latency or jitter.
+
+35 jitter unit tests and 8 analyzer tests passed. Three analysis outputs were reproduced byte-for-byte from the same data. The analyzer validates exact configurations and matches by device ID, sequence number and sender timestamp.
+
+```bash
+./build/jitter_analysis data/day09/experiments build/analysis_reproduction
+```
+
+The experiment script accepts J0 through J6 individually and refuses existing target folders. See the detailed documentation for reproduction and limitations.
+
+- [Raw experiments](data/day09/experiments/)
+- [Experiment statistics](results/day09_jitter_summary.csv)
+- [Device statistics](results/day09_device_statistics.csv)
+- [Matching validation](results/day09_matching_validation.csv)
+- [Theoretical comparison](results/day09_theoretical_comparison.csv)
+- [Analysis tests](results/day09_analysis_tests.csv)
+
 ## Planned Clock-Skew Estimation Methodology
 
 1. Generate sender and receiver timestamps (implemented).
 2. Simulate configurable virtual clocks (implemented).
 3. Generate repeated measurements for multiple virtual devices (implemented).
 4. Automatically log and validate measurements in CSV (implemented).
-5. Introduce controlled simulated jitter.
+5. Introduce controlled simulated jitter (implemented).
 6. Normalize timestamps relative to initial measurements for each device.
 7. Apply window-minimum filtering.
 8. Estimate clock skew using OLS regression. With receiver-minus-sender differences, a faster sender produces a negative slope under the ideal model.
@@ -506,7 +555,7 @@ Checked items represent implemented technical milestones, not necessarily comple
 - [x] Day 6 - Virtual clock simulation
 - [x] Day 7 - Multiple virtual devices
 - [x] Day 8 - CSV measurement logging and validation
-- [ ] Day 9 - Network jitter simulation
+- [x] Day 9 - Application-level jitter simulation and analysis
 - [ ] Day 10 - Window-minimum filtering
 - [ ] Day 11 - OLS clock-skew estimation
 - [ ] Day 12 - Virtual device classification
@@ -516,7 +565,7 @@ Checked items represent implemented technical milestones, not necessarily comple
 
 ## Current Project Status
 
-Days 1–8 technical milestones are implemented. Day 7 sequence tests and regression checks passed. Day 8 logger unit tests and planned validation checks produced the expected results. Three Day 8 experiments generated 2840 validated measurement records. Final Day 8 regression testing and Git synchronization remain to be completed at the time of this update. Next technical milestone: controlled simulated jitter.
+Days 1–9 technical milestones are implemented. Day 8 regression and Git synchronization completed (31e769a). Day 9 jitter unit tests (35/35), analyzer tests (8/8), and matching of 16800 packets passed. Final Day 9 regression and Git synchronization remain pending at this revision. Next technical milestone: window-minimum filtering.
 
 ## Current Limitations
 
@@ -529,7 +578,9 @@ Days 1–8 technical milestones are implemented. Day 7 sequence tests and regres
 - CSV logging may affect subsequent packet processing. Existing output paths are overwritten.
 - Abrupt termination may lose buffered records; stream flushing does not guarantee physical disk persistence. Disk-full and abrupt termination scenarios have not been evaluated.
 - CSV validation does not detect every possible error or reconstruct sequence state.
-- Controlled jitter, filtering, regression and classification remain unimplemented.
+- Artificial jitter is implemented using application-level waits, not physical network emulation. Filtering, regression and classification remain unimplemented.
+- One primary run per jitter condition; reused seeds and shared scheduling limit independence. Actual waits may exceed requested bounds.
+- The Day 9 analyzer requires the fixed complete, in-order experiment configurations.
 - Pure network delay is not isolated; clock skew has not yet been estimated from measurements.
 
 ## Project Scope
@@ -544,6 +595,7 @@ This is a controlled single-computer simulation study. Virtual devices are repre
 - [Virtual Clock Model and UDP Integration](docs/virtual-clock-model.md)
 - [Multiple Virtual Devices and Sequence Validation](docs/multiple-virtual-devices.md)
 - [CSV Data Logging and Validation](docs/csv-data-logging.md)
+- [Jitter Simulation and Analysis](docs/jitter-simulation-and-analysis.md)
 
 ## References
 
