@@ -233,6 +233,27 @@ At 10 ppm, FILTERED classified 60/60 correctly; RAW classified 56/60 correctly, 
 
 The 20 additional experiments produced 127,200 raw and normalized measurements, 1,272 filtered measurements, 160 skew estimates and 1,120 classification evaluations. All receiver CSV records passed validation. Filtering reduced sample count by 99%, not necessarily estimation error.
 
+### Result Visualizations
+
+The following figures were generated from recorded CSV datasets as a separate post-processing step using Python. The UDP simulation, estimation and classification implementation remains C++17. Figures are provided as PNG and SVG files.
+
+| Figure | PNG | SVG |
+|---|---|---|
+| Clock offset of virtual devices | [PNG](results/day14/figures/01_clock_offset.png) | [SVG](results/day14/figures/01_clock_offset.svg) |
+| Jitter distribution | [PNG](results/day14/figures/02_jitter_distribution.png) | [SVG](results/day14/figures/02_jitter_distribution.svg) |
+| Minimum-offset filtering | [PNG](results/day14/figures/03_minimum_offset.png) | [SVG](results/day14/figures/03_minimum_offset.svg) |
+| Configured versus estimated clock skew | [PNG](results/day14/figures/04_configured_estimated.png) | [SVG](results/day14/figures/04_configured_estimated.svg) |
+| Estimation error under jitter | [PNG](results/day14/figures/05_jitter_mae.png) | [SVG](results/day14/figures/05_jitter_mae.svg) |
+| Measurement duration versus MAE | [PNG](results/day14/figures/06_duration_mae.png) | [SVG](results/day14/figures/06_duration_mae.svg) |
+| Measurement duration versus RMSE | [PNG](results/day14/figures/07_duration_rmse.png) | [SVG](results/day14/figures/07_duration_rmse.svg) |
+| Clock skew repeatability | [PNG](results/day14/figures/08_repeatability.png) | [SVG](results/day14/figures/08_repeatability.svg) |
+| Classification accuracy versus tolerance | [PNG](results/day14/figures/09_tolerance_accuracy.png) | [SVG](results/day14/figures/09_tolerance_accuracy.svg) |
+| Classification accuracy under jitter | [PNG](results/day14/figures/10_jitter_accuracy.png) | [SVG](results/day14/figures/10_jitter_accuracy.svg) |
+| RAW confusion matrix | [PNG](results/day14/figures/11_confusion_raw.png) | [SVG](results/day14/figures/11_confusion_raw.svg) |
+| FILTERED confusion matrix | [PNG](results/day14/figures/12_confusion_filtered.png) | [SVG](results/day14/figures/12_confusion_filtered.svg) |
+
+See [figure notes](results/day14/figures/figure_notes.md) for descriptions and interpretation.
+
 ### Data and Result Files
 
 - [Baseline measurements](data/day05_baseline_measurements.csv) and [statistics](results/day05_baseline_statistics.csv)
@@ -380,9 +401,9 @@ The filter validator checks selected minima against normalized data, not normali
 
 ## Implementation Status
 
-Implemented: binary UDP communication, configurable virtual clocks, multi-device collection, CSV logging, jitter simulation and analysis, minimum-offset filtering, OLS estimation, nearest-neighbor device classification, tolerance evaluation, independent validation, automated duration and repeatability experiments, and aggregated performance evaluation.
+Implemented: binary UDP communication, configurable virtual clocks, multi-device collection, CSV logging, jitter simulation and analysis, minimum-offset filtering, OLS estimation, nearest-neighbor device classification, tolerance evaluation, independent validation, automated duration and repeatability experiments, aggregated performance evaluation, and result visualizations.
 
-Planned: result visualizations and final report.
+Planned: final report.
 
 ## Limitations
 
