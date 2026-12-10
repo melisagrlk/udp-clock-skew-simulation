@@ -4,7 +4,7 @@
 
 This academic project investigates clock-skew estimation and virtual device identification using UDP timestamp measurements. Independent sender processes simulate configurable clock rates on a single physical computer. The system collects timestamp measurements, introduces controlled application-level jitter, applies minimum-offset filtering, and estimates clock skew using Ordinary Least Squares (OLS) regression.
 
-Clock-skew-based classification is the next planned component. Physical hardware fingerprint uniqueness is outside the scope of this simulation.
+Clock-skew-based classification uses nearest-neighbor matching with configurable acceptance tolerance. Physical hardware fingerprint uniqueness is outside the scope of this simulation.
 
 ## Objectives
 
@@ -61,21 +61,21 @@ Virtual devices (independent sender processes)
                  |
        Accuracy evaluation
                  |
-       Device classification (planned)
+       Nearest-neighbor device classification
 ```
 
-Device IDs group measurements and provide evaluation labels; they are not regression features or intended classification features.
+Device IDs group measurements and provide evaluation labels; they are not regression features or classification features.
 
 ## Repository Structure
 
 | Directory | Contents |
 |---|---|
-| `include/` | Protocol, serialization, timestamp, virtual clock, CSV logger, jitter, filter and OLS interfaces |
+| `include/` | Protocol, serialization, timestamp, virtual clock, CSV logger, jitter, filter, OLS and classifier interfaces |
 | `src/` | UDP applications, reusable modules and batch analysis programs |
 | `tests/` | Unit tests, packet generators and independent validation programs |
 | `scripts/` | Jitter experiment automation |
 | `data/` | Recorded measurements, configurations, logs and processed datasets |
-| `results/` | Statistical summaries, skew estimates and comparisons |
+| `results/` | Statistical summaries, skew estimates, classification metrics and confusion matrices |
 | `docs/` | Detailed technical documentation |
 | `build/` | Generated executables and temporary outputs (ignored by Git) |
 
@@ -144,6 +144,16 @@ estimated_skew_ppm = -b * 1000000
 
 The negative sign follows the receiver-minus-sender convention. The estimator uses timestamp measurements only; configured skew values are used separately to evaluate errors. The module reports slope, intercept, R-squared, residual RMSE and MAE (ns), sample count and duration. Estimation errors are reported separately in ppm.
 
+## Clock-Skew-Based Device Classification
+
+The classifier compares an estimated skew with the configured reference profiles (+25, -15, +50 and -40 ppm for devices 1–4). These profiles are not independently measured enrollment data.
+
+```text
+distance = abs(estimated_skew_ppm - reference_skew_ppm)
+```
+
+The nearest profile is accepted if its distance is within the configurable tolerance (inclusive). The default tolerance is 5 ppm. An estimate outside the tolerance is UNKNOWN; multiple nearest candidates within the numerical tie tolerance of 1e-9 ppm and acceptance threshold are AMBIGUOUS. Both rejection statuses use predicted ID zero. Actual device IDs are used only for evaluation, not as classifier inputs.
+
 ## Experimental Results
 
 ### Device Configuration
@@ -176,6 +186,24 @@ Each jitter condition contains four devices, 600 packets per device, a nominal 5
 
 The 56 estimates comprise 28 raw and 28 filtered estimates. Overall MAE decreased by approximately 7.99%; 16 device-condition pairs improved and 12 worsened. J4 improved for all four devices. J0, J2 and J6 had higher aggregate MAE after filtering. These preliminary results do not establish universal filtering effectiveness.
 
+### Classification Evaluation
+
+The 56 existing skew estimates were evaluated at seven tolerances, producing 392 decisions. Each method has 28 estimates per tolerance.
+
+| Tolerance (ppm) | RAW accuracy (%) | FILTERED accuracy (%) |
+|---:|---:|---:|
+| 1 | 32.14 | 39.29 |
+| 2 | 50.00 | 67.86 |
+| 3 | 71.43 | 75.00 |
+| 5 | 85.71 | 89.29 |
+| 10 | 92.86 | 96.43 |
+| 15 | 100.00 | 96.43 |
+| 20 | 100.00 | 96.43 |
+
+Accuracy counts rejected decisions in the denominator. Coverage is accepted decisions divided by all decisions; accepted accuracy is correct decisions divided by accepted decisions. Confusion matrices include a rejection column (predicted ID zero).
+
+At 5 ppm, RAW produced 24 correct and four rejected decisions; FILTERED produced 25 correct, one incorrect and two rejected decisions. At 15 ppm, RAW correctly classified all 28 estimates, while FILTERED correctly classified 27 of 28. The J6 filtered estimate for device 4 (-17.040894450 ppm) was incorrectly matched to device 2 at five tolerances. These are repeated decisions on one estimate, not five independent errors. The lowest tested tolerance yielding complete RAW accuracy was 15 ppm; this does not establish an optimal threshold for new data.
+
 ### Data and Result Files
 
 - [Baseline measurements](data/day05_baseline_measurements.csv) and [statistics](results/day05_baseline_statistics.csv)
@@ -185,6 +213,7 @@ The 56 estimates comprise 28 raw and 28 filtered estimates. Overall MAE decrease
 - [Jitter datasets](data/day09/experiments/), [jitter summary](results/day09_jitter_summary.csv), [device statistics](results/day09_device_statistics.csv), [matching validation](results/day09_matching_validation.csv), [theoretical comparison](results/day09_theoretical_comparison.csv)
 - [Normalized and filtered datasets](data/day10/) and [filter summary](results/day10/filter_summary.csv)
 - [Skew estimates](results/day11/skew_estimates.csv), [raw versus filtered comparison](results/day11/raw_vs_filtered.csv), [estimation summary](results/day11/estimation_summary.csv)
+- [Classification decisions](results/day12/classification_results.csv), [tolerance summary](results/day12/tolerance_summary.csv), [experiment accuracy](results/day12/experiment_accuracy.csv), [confusion matrices](results/day12/confusion_matrix.csv)
 
 ## Build and Usage
 
@@ -197,6 +226,7 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/udp_receiver.cpp src/seria
 g++ -std=c++17 -Wall -Wextra -Wpedantic src/jitter_analysis.cpp -o build/jitter_analysis
 g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/minimum_offset_filter.cpp src/filter_analysis.cpp -o build/filter_analysis
 g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/ols_regression.cpp src/clock_skew_analysis.cpp -o build/clock_skew_analysis
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/device_classifier.cpp src/classification_analysis.cpp -o build/classification_analysis
 ```
 
 ### Command-Line Interfaces
@@ -238,6 +268,8 @@ mkdir -p build/reproduction
 ./build/filter_analysis data/day09/experiments build/reproduction/filtered build/reproduction/filter_summary.csv 10
 ./build/clock_skew_analysis build/reproduction/filtered build/reproduction/estimates
 diff -qr results/day11 build/reproduction/estimates
+./build/classification_analysis build/reproduction/estimates/skew_estimates.csv build/reproduction/classification
+diff -qr results/day12 build/reproduction/classification
 ```
 
 The batch analyzers currently expect the fixed seven complete experiment datasets. The estimation analyzer expects six selected measurements per device from the 10-second filter configuration.
@@ -259,8 +291,11 @@ The batch analyzers currently expect the fixed seven complete experiment dataset
 | OLS regression unit tests | 30/30 PASS |
 | Independent estimation validation | 12/12 checks PASS |
 | Filter and OLS output reproducibility | PASS |
+| Device classifier unit tests | 40/40 PASS |
+| Independent classification validation | 5/5 checks PASS |
+| Classification output reproducibility | PASS |
 
-The independent estimation validator recalculates regression coefficients without linking the OLS module and verifies 56 estimates, 28 comparisons and seven summaries.
+The independent estimation validator recalculates regression coefficients without linking the OLS module and verifies 56 estimates, 28 comparisons and seven summaries. The independent classification validator verifies 56 input estimates, 392 decisions, 14 tolerance summaries, 98 experiment summaries and 280 confusion matrix cells without linking the classifier module.
 
 ```bash
 g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/ols_regression.cpp tests/test_ols_regression.cpp -o build/test_ols_regression
@@ -268,6 +303,10 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic tests/test_skew_validation.cpp -o build/
 g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/minimum_offset_filter.cpp tests/test_minimum_offset_filter.cpp -o build/test_minimum_offset_filter
 g++ -std=c++17 -Wall -Wextra -Wpedantic tests/test_filter_validation.cpp -o build/test_filter_validation
 g++ -std=c++17 -Wall -Wextra -Wpedantic tests/test_csv_validation.cpp -o build/test_csv_validation
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/device_classifier.cpp tests/test_device_classifier.cpp -o build/test_device_classifier
+g++ -std=c++17 -Wall -Wextra -Wpedantic tests/test_classification_validation.cpp -o build/test_classification_validation
+./build/test_device_classifier
+./build/test_classification_validation results/day11/skew_estimates.csv results/day12
 ./build/test_ols_regression
 ./build/test_skew_validation data/day10 results/day11
 ./build/test_minimum_offset_filter
@@ -279,9 +318,9 @@ The filter validator checks selected minima against normalized data, not normali
 
 ## Implementation Status
 
-Implemented: binary UDP communication, configurable virtual clocks, multi-device collection, CSV logging, jitter simulation and analysis, minimum-offset filtering, OLS estimation and independent validation.
+Implemented: binary UDP communication, configurable virtual clocks, multi-device collection, CSV logging, jitter simulation and analysis, minimum-offset filtering, OLS estimation, nearest-neighbor device classification, tolerance evaluation and independent validation.
 
-Planned: nearest-neighbor device classification with configurable acceptance tolerance, repeated experiments across measurement durations and jitter conditions, classification performance evaluation, result visualizations and final report.
+Planned: repeated experiments across measurement durations and jitter conditions, further classification evaluation, result visualizations and final report.
 
 ## Limitations
 
@@ -292,7 +331,8 @@ Planned: nearest-neighbor device classification with configurable acceptance tol
 - No session identifier is implemented; restarting a sender with the same ID can create duplicates. Missing sequence counts exclude unobserved trailing losses.
 - Receive timeout is per blocking receive, not an overall deadline. Oversized datagrams may be truncated before rejection. Reserved field semantics are not enforced.
 - CSV logging may affect subsequent packet processing; abrupt termination may lose buffered records. Disk-full and abrupt termination scenarios have not been evaluated.
-- Batch analysis and validation currently target fixed datasets. Classification accuracy and physical device fingerprint uniqueness have not been established.
+- Batch analysis and validation currently target fixed datasets. Classification accuracy has been evaluated only on the existing simulated dataset with configured reference profiles. Physical device fingerprint uniqueness has not been established.
+- Tolerance experiments reuse the same estimates. Independently generated unknown devices are not included in the experimental dataset; rejection behavior is covered by unit tests. The reported accuracy does not establish authentication reliability or generalization to new runs.
 
 ## Technical Documentation
 
@@ -305,6 +345,7 @@ Planned: nearest-neighbor device classification with configurable acceptance tol
 - [Jitter Simulation and Analysis](docs/jitter-simulation-and-analysis.md)
 - [Minimum Offset Filtering](docs/minimum-offset-filtering.md)
 - [Clock Skew Estimation Using OLS](docs/clock-skew-estimation.md)
+- [Clock-Skew-Based Device Classification](docs/device-classification.md)
 
 ## Reference
 
