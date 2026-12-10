@@ -73,7 +73,7 @@ Device IDs group measurements and provide evaluation labels; they are not regres
 | `include/` | Protocol, serialization, timestamp, virtual clock, CSV logger, jitter, filter, OLS and classifier interfaces |
 | `src/` | UDP applications, reusable modules and batch analysis programs |
 | `tests/` | Unit tests, packet generators and independent validation programs |
-| `scripts/` | Jitter experiment automation |
+| `scripts/` | Jitter, duration and repeatability experiment automation |
 | `data/` | Recorded measurements, configurations, logs and processed datasets |
 | `results/` | Statistical summaries, skew estimates, classification metrics and confusion matrices |
 | `docs/` | Detailed technical documentation |
@@ -204,6 +204,35 @@ Accuracy counts rejected decisions in the denominator. Coverage is accepted deci
 
 At 5 ppm, RAW produced 24 correct and four rejected decisions; FILTERED produced 25 correct, one incorrect and two rejected decisions. At 15 ppm, RAW correctly classified all 28 estimates, while FILTERED correctly classified 27 of 28. The J6 filtered estimate for device 4 (-17.040894450 ppm) was incorrectly matched to device 2 at five tolerances. These are repeated decisions on one estimate, not five independent errors. The lowest tested tolerance yielding complete RAW accuracy was 15 ppm; this does not establish an optimal threshold for new data.
 
+### Measurement Duration and Repeatability
+
+The automated experimental pipeline runs four virtual devices at 100 ms intervals, records measurements and applies the same normalization, filtering, OLS and classification modules to variable-length datasets.
+
+Five separate duration experiments used uniform application-level jitter from 0 to 5 ms.
+
+| Duration (min) | Raw samples | Filtered samples | RAW MAE (ppm) | FILTERED MAE (ppm) |
+|---:|---:|---:|---:|---:|
+| 1 | 2400 | 24 | 2.195286 | 1.130958 |
+| 2 | 4800 | 48 | 2.036421 | 0.919400 |
+| 5 | 12000 | 120 | 0.165811 | 0.184579 |
+| 10 | 24000 | 240 | 0.044459 | 0.033408 |
+| 20 | 48000 | 480 | 0.058977 | 0.038674 |
+
+Estimation errors generally decreased with duration, but not monotonically. Each duration was tested once; the lowest observed MAE at 10 minutes does not establish an optimal duration.
+
+Repeatability was evaluated with five separate one-minute runs per jitter condition, using 600 packets per device. At 5 ppm tolerance:
+
+| Jitter condition | RAW correct / total | FILTERED correct / total | RAW accuracy | FILTERED accuracy |
+|---|---:|---:|---:|---:|
+| Disabled | 20/20 | 20/20 | 100% | 100% |
+| Uniform 0–5 ms | 17/20 | 20/20 | 85% | 100% |
+| Uniform 0–10 ms | 13/20 | 16/20 | 65% | 80% |
+| Overall | 50/60 | 56/60 | 83.33% | 93.33% |
+
+At 10 ppm, FILTERED classified 60/60 correctly; RAW classified 56/60 correctly, with two incorrect and two rejected decisions. These results concern known synthetic profiles only. Duration and repeatability results are summarized separately. Repeated tolerance decisions reuse the same estimates.
+
+The 20 additional experiments produced 127,200 raw and normalized measurements, 1,272 filtered measurements, 160 skew estimates and 1,120 classification evaluations. All receiver CSV records passed validation. Filtering reduced sample count by 99%, not necessarily estimation error.
+
 ### Data and Result Files
 
 - [Baseline measurements](data/day05_baseline_measurements.csv) and [statistics](results/day05_baseline_statistics.csv)
@@ -214,6 +243,9 @@ At 5 ppm, RAW produced 24 correct and four rejected decisions; FILTERED produced
 - [Normalized and filtered datasets](data/day10/) and [filter summary](results/day10/filter_summary.csv)
 - [Skew estimates](results/day11/skew_estimates.csv), [raw versus filtered comparison](results/day11/raw_vs_filtered.csv), [estimation summary](results/day11/estimation_summary.csv)
 - [Classification decisions](results/day12/classification_results.csv), [tolerance summary](results/day12/tolerance_summary.csv), [experiment accuracy](results/day12/experiment_accuracy.csv), [confusion matrices](results/day12/confusion_matrix.csv)
+
+- [Duration datasets](data/day13/duration/), [repeatability datasets](data/day13/repeatability/) and [experiment configurations](data/day13/config/)
+- [Duration summary](results/day13/duration_summary.csv), [repeatability summary](results/day13/repeatability_summary.csv), [classification summary](results/day13/classification_summary.csv), [tolerance summary](results/day13/tolerance_summary.csv), [confusion matrices](results/day13/confusion_matrix.csv)
 
 ## Build and Usage
 
@@ -227,6 +259,11 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic src/jitter_analysis.cpp -o build/jitter_
 g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/minimum_offset_filter.cpp src/filter_analysis.cpp -o build/filter_analysis
 g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/ols_regression.cpp src/clock_skew_analysis.cpp -o build/clock_skew_analysis
 g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/device_classifier.cpp src/classification_analysis.cpp -o build/classification_analysis
+```
+
+```bash
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/minimum_offset_filter.cpp src/ols_regression.cpp src/device_classifier.cpp src/experiment_analysis.cpp -o build/experiment_analysis
+g++ -std=c++17 -Wall -Wextra -Wpedantic src/experiment_summary.cpp -o build/experiment_summary
 ```
 
 ### Command-Line Interfaces
@@ -274,6 +311,26 @@ diff -qr results/day12 build/reproduction/classification
 
 The batch analyzers currently expect the fixed seven complete experiment datasets. The estimation analyzer expects six selected measurements per device from the 10-second filter configuration.
 
+### Automated Experimental Evaluation
+
+The general analysis program accepts a receiver CSV, device profile CSV, expected packet count per device and output directory. For example:
+
+```bash
+./build/experiment_analysis data/day09/experiments/J4_uniform_5ms/receiver.csv data/day13/config/device_profiles.csv 600 build/example_analysis
+./build/experiment_summary data/day13 build/experiment_summary_reproduction
+diff -qr results/day13 build/experiment_summary_reproduction
+```
+
+For fresh experiment directories only, the runner supports `smoke`, `duration` and `repeatability` modes:
+
+```bash
+./scripts/run_experiments.sh smoke
+./scripts/run_experiments.sh duration
+./scripts/run_experiments.sh repeatability
+```
+
+The duration and repeatability modes take approximately 38 and 15 minutes of nominal transmission time respectively. Existing experiment directories are not overwritten. Do not run multiple receivers concurrently on port 9000.
+
 ## Testing and Validation
 
 | Test area | Recorded result |
@@ -294,6 +351,11 @@ The batch analyzers currently expect the fixed seven complete experiment dataset
 | Device classifier unit tests | 40/40 PASS |
 | Independent classification validation | 5/5 checks PASS |
 | Classification output reproducibility | PASS |
+| General analysis comparison against recorded J4 data | PASS |
+| Automated runner smoke test | 880/880 packets PASS |
+| Additional receiver CSV validation | 127200/127200 records PASS |
+| Classification summary arithmetic checks | 112/112 rows PASS |
+| Experimental summary reproducibility | 5/5 files identical |
 
 The independent estimation validator recalculates regression coefficients without linking the OLS module and verifies 56 estimates, 28 comparisons and seven summaries. The independent classification validator verifies 56 input estimates, 392 decisions, 14 tolerance summaries, 98 experiment summaries and 280 confusion matrix cells without linking the classifier module.
 
@@ -318,21 +380,21 @@ The filter validator checks selected minima against normalized data, not normali
 
 ## Implementation Status
 
-Implemented: binary UDP communication, configurable virtual clocks, multi-device collection, CSV logging, jitter simulation and analysis, minimum-offset filtering, OLS estimation, nearest-neighbor device classification, tolerance evaluation and independent validation.
+Implemented: binary UDP communication, configurable virtual clocks, multi-device collection, CSV logging, jitter simulation and analysis, minimum-offset filtering, OLS estimation, nearest-neighbor device classification, tolerance evaluation, independent validation, automated duration and repeatability experiments, and aggregated performance evaluation.
 
-Planned: repeated experiments across measurement durations and jitter conditions, further classification evaluation, result visualizations and final report.
+Planned: result visualizations and final report.
 
 ## Limitations
 
 - Virtual devices share one physical reference clock; no independent hardware oscillators or time-varying drift are modeled.
 - Communication is restricted to loopback. Artificial jitter is application-level waiting, not physical network emulation.
-- Each primary jitter condition currently has one run; shared scheduling and reused seeds limit independence.
+- Each preliminary jitter condition and each duration has one run. Three selected jitter conditions have five repeatability runs each; shared scheduling and reused seeds in duration experiments limit independence.
 - Receiver elapsed time includes communication and scheduling effects. Filtering reduces sample count but does not guarantee more accurate estimates.
 - No session identifier is implemented; restarting a sender with the same ID can create duplicates. Missing sequence counts exclude unobserved trailing losses.
 - Receive timeout is per blocking receive, not an overall deadline. Oversized datagrams may be truncated before rejection. Reserved field semantics are not enforced.
 - CSV logging may affect subsequent packet processing; abrupt termination may lose buffered records. Disk-full and abrupt termination scenarios have not been evaluated.
-- Batch analysis and validation currently target fixed datasets. Classification accuracy has been evaluated only on the existing simulated dataset with configured reference profiles. Physical device fingerprint uniqueness has not been established.
-- Tolerance experiments reuse the same estimates. Independently generated unknown devices are not included in the experimental dataset; rejection behavior is covered by unit tests. The reported accuracy does not establish authentication reliability or generalization to new runs.
+- Earlier batch analysis and independent validators target fixed datasets. The general analysis pipeline supports variable packet counts; the summary program targets the configured 20 experiments. The additional validation checks CSV integrity, selected metric arithmetic and deterministic summary generation, not independent recalculation of every regression. Classification accuracy has been evaluated only on simulated datasets with configured reference profiles. Physical device fingerprint uniqueness has not been established.
+- Tolerance experiments reuse the same estimates. Independently generated unknown devices are not included in the experimental dataset; rejection behavior is covered by unit tests. The reported accuracy does not establish authentication reliability or generalization to physical devices or untested conditions.
 
 ## Technical Documentation
 
@@ -346,6 +408,8 @@ Planned: repeated experiments across measurement durations and jitter conditions
 - [Minimum Offset Filtering](docs/minimum-offset-filtering.md)
 - [Clock Skew Estimation Using OLS](docs/clock-skew-estimation.md)
 - [Clock-Skew-Based Device Classification](docs/device-classification.md)
+
+- [Experimental Evaluation](docs/experimental-evaluation.md)
 
 ## Reference
 

@@ -1,0 +1,4 @@
+experiment_id,repetitions,packet_count,interval_ms,jitter_mode,delay_ns,mean_ns,stddev_ns,base_seed
+R0,5,600,100,disabled,0,0,1,200
+R1,5,600,100,uniform,5000000,0,1,300
+R2,5,600,100,uniform,10000000,0,1,400

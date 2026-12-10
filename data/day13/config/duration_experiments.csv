@@ -1,0 +1,6 @@
+experiment_id,duration_minutes,packet_count,interval_ms,jitter_mode,delay_ns,mean_ns,stddev_ns,base_seed
+D01,1,600,100,uniform,5000000,0,1,100
+D02,2,1200,100,uniform,5000000,0,1,100
+D05,5,3000,100,uniform,5000000,0,1,100
+D10,10,6000,100,uniform,5000000,0,1,100
+D20,20,12000,100,uniform,5000000,0,1,100

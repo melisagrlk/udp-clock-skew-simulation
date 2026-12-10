@@ -1,0 +1,5 @@
+device_id,configured_skew_ppm,configured_offset_ns,packet_count,interval_ms,jitter_mode,delay_ns,mean_ns,stddev_ns,seed
+1,25,0,1200,100,uniform,5000000,0,1,101
+2,-15,0,1200,100,uniform,5000000,0,1,102
+3,50,0,1200,100,uniform,5000000,0,1,103
+4,-40,0,1200,100,uniform,5000000,0,1,104

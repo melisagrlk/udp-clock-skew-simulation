@@ -1,0 +1,5 @@
+device_id,configured_skew_ppm,configured_offset_ns
+1,25,0
+2,-15,0
+3,50,0
+4,-40,0
