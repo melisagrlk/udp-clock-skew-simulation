@@ -1,0 +1,104 @@
+CLOCK-SKEW-BASED DEVICE IDENTIFICATION OVER UDP
+A Single-Computer Simulation Study
+Compilation and Execution Guide
+
+1. REQUIREMENTS
+Linux or Ubuntu under WSL2, G++ with C++17 support, POSIX sockets,
+and Bash. Developed with Ubuntu 22.04 and G++ 11.4.0.
+No external C++ libraries or Python installation are needed to run
+the core simulation and analysis. The supplied graphs are pre-generated.
+If G++ is missing on Ubuntu: sudo apt install build-essential
+Extract the project archive and open a terminal in the project root
+(the directory containing src, include, data and scripts).
+
+2. COMPILE
+Run the following commands from the project root:
+
+mkdir -p build
+
+g++ -std=c++17 -Wall -Wextra -Wpedantic -pthread -Iinclude src/udp_sender.cpp src/serialization.cpp src/timestamp.cpp src/virtual_clock.cpp src/jitter_simulator.cpp -o build/udp_sender
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/udp_receiver.cpp src/serialization.cpp src/timestamp.cpp src/csv_logger.cpp -o build/udp_receiver
+g++ -std=c++17 -Wall -Wextra -Wpedantic src/jitter_analysis.cpp -o build/jitter_analysis
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/minimum_offset_filter.cpp src/filter_analysis.cpp -o build/filter_analysis
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/ols_regression.cpp src/clock_skew_analysis.cpp -o build/clock_skew_analysis
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/device_classifier.cpp src/classification_analysis.cpp -o build/classification_analysis
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/minimum_offset_filter.cpp src/ols_regression.cpp src/device_classifier.cpp src/experiment_analysis.cpp -o build/experiment_analysis
+g++ -std=c++17 -Wall -Wextra -Wpedantic src/experiment_summary.cpp -o build/experiment_summary
+
+3. RUN A COMPLETE FOUR-DEVICE EXAMPLE
+Open two terminals in the project root. Start the receiver first.
+
+Terminal 1:
+./build/udp_receiver 2400 60 build/demo_receiver.csv
+
+Terminal 2 (after the receiver is ready):
+./build/udp_sender 1 25 0 600 100 &
+./build/udp_sender 2 -15 0 600 100 &
+./build/udp_sender 3 50 0 600 100 &
+./build/udp_sender 4 -40 0 600 100 &
+wait
+
+The senders use the loopback interface (127.0.0.1, UDP port 9000).
+Each sends 600 probes at 100 ms intervals, taking about one minute.
+The receiver should collect 2400 unique packets and exit successfully.
+
+After the receiver finishes, run:
+./build/experiment_analysis build/demo_receiver.csv data/day13/config/device_profiles.csv 600 build/demo_analysis
+
+Expected output files in build/demo_analysis:
+ normalized.csv, filtered.csv, skew_estimates.csv, classification_results.csv
+The analysis compares raw and filtered OLS estimates and classifies them
+using the configured reference profiles. Numerical results can vary
+between live runs because of operating system scheduling.
+
+4. COMMAND-LINE PARAMETERS
+Sender:
+./build/udp_sender [device_id skew_ppm offset_ns packet_count interval_ms [jitter_mode delay_ns mean_ns stddev_ns seed [delay_csv_path]]]
+Receiver:
+./build/udp_receiver [expected_packets timeout_seconds [csv_path]]
+
+Offset and delay are in nanoseconds; packet interval is in milliseconds.
+The receiver timeout is in seconds per receive operation.
+Jitter modes: disabled, uniform, normal, constant.
+For example, a single sender with uniform delay from 0 to 5 ms:
+./build/udp_sender 1 25 0 600 100 uniform 5000000 0 1 43
+Use a fresh receiver expecting 600 packets for this single-device example.
+
+5. REPRODUCE THE RECORDED RESULTS
+These commands preserve the original datasets and results:
+mkdir -p build/reproduction
+./build/jitter_analysis data/day09/experiments build/reproduction/jitter
+./build/filter_analysis data/day09/experiments build/reproduction/filtered build/reproduction/filter_summary.csv 10
+./build/clock_skew_analysis build/reproduction/filtered build/reproduction/estimates
+./build/classification_analysis build/reproduction/estimates/skew_estimates.csv build/reproduction/classification
+./build/experiment_summary data/day13 build/reproduction/summary
+
+diff -qr results/day11 build/reproduction/estimates
+diff -qr results/day12 build/reproduction/classification
+diff -qr results/day13 build/reproduction/summary
+No output from diff means the compared files are identical.
+These commands require the recorded data directories included in the project.
+
+6. OUTPUTS AND DOCUMENTATION
+ data/day09/experiments/ : preliminary jitter datasets
+ data/day13/ : duration and repeatability datasets and reference profiles
+ results/day11/ : skew estimation results
+ results/day12/ : classification results
+ results/day13/ : main experimental summaries
+ results/day14/figures/ : PNG and SVG graphs and figure notes
+ README.md and docs/ : technical documentation and additional tests
+
+7. TROUBLESHOOTING
+- Run all commands from the project root, not from src/ or build/.
+- Start the receiver before the senders. Use only one receiver at a time.
+- If port 9000 is in use, stop the previous receiver before restarting.
+- Restart the receiver for each session; use fresh CSV paths because the
+  logger overwrites existing files. Parent directories must exist.
+- If the receiver times out, check the sender processes and packet counts.
+- The fixed batch analyzers require the original seven complete jitter
+  datasets. Use experiment_analysis for a new four-device session.
+- The experiment runner refuses to overwrite existing experiment folders.
+
+8. SCOPE
+This is a single-computer simulation with configured virtual clock rates.
+It does not establish unique identification of real physical devices.

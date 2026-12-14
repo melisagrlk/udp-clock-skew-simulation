@@ -403,7 +403,14 @@ The filter validator checks selected minima against normalized data, not normali
 
 Implemented: binary UDP communication, configurable virtual clocks, multi-device collection, CSV logging, jitter simulation and analysis, minimum-offset filtering, OLS estimation, nearest-neighbor device classification, tolerance evaluation, independent validation, automated duration and repeatability experiments, aggregated performance evaluation, and result visualizations.
 
-Planned: final report.
+Final report, compilation and execution guide, data sample and UML diagrams are complete.
+
+## Submission Documents
+
+- [Compilation and Execution Guide](HELP.txt)
+- [Final Report](docs/reports/Final_Report.pdf)
+- [Data Sample](docs/reports/Data_Sample.pdf)
+- [UML Diagrams](docs/reports/UML_Diagrams.pdf)
 
 ## Limitations
 
@@ -434,7 +441,7 @@ Planned: final report.
 
 ## Reference
 
-Kohno, T., Broido, A., and Claffy, K. C. (2005). Remote Physical Device Fingerprinting. IEEE Symposium on Security and Privacy.
+Kohno, T., Broido, A., and Claffy, K. C. (2005). Remote Physical Device Fingerprinting. IEEE Transactions on Dependable and Secure Computing, 2(2), 93–108.
 
 ## Academic Purpose
 
